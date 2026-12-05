@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitching Power · 오늘의 운동</title>
+<meta name="description" content="사일런트 엔진 6 개정판 — 우투 구속 데일리 프로그램">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pitching Power">
+<meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f5f4f1;--card:#fff;--ink:#1c1c1e;--muted:#6e6e73;--line:#e5e3de;--chip:#efede8;
+  --accent:#b3261e;--blue:#1f5fbf;--amber:#9a5a00;
+  --green:#1e8e3e;--yellow:#b07d00;--red:#d93025;
+  --green-bg:#e6f4ea;--yellow-bg:#fff4d6;--red-bg:#fde8e6;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121214;--card:#1c1c1f;--ink:#f2f2f4;--muted:#a1a1a8;--line:#2c2c31;--chip:#26262b;
+  --accent:#ff6b5e;--blue:#7aa7ff;--amber:#ffb547;
+  --green:#5bd37b;--yellow:#f5c542;--red:#ff6b5e;
+  --green-bg:#16301f;--yellow-bg:#332a10;--red-bg:#3a1816;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.daterow{display:flex;align-items:center;gap:8px;margin-top:2px}
+.date{font-size:20px;font-weight:800;flex:1;min-width:0}
+.navbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:40px}
+.navbtn.today{font-size:13px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--chip)}
+.badge.ph1{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.badge.ph2{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.badge.ph3{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.badge.off{background:var(--yellow-bg);color:var(--yellow)}
+main{padding-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.goal{color:var(--muted);font-size:14px;margin:0}
+.meta{color:var(--muted);font-size:13px;margin-top:4px}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;background:var(--chip)}
+.note.yellow{background:var(--yellow-bg)}
+.note.red{background:var(--red-bg)}
+.blockhead{margin-bottom:4px}
+.blockhead b{display:block;font-size:15px}
+.blockhead span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.ex{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.blockhead + .ex{border-top:0}
+.ex input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.ex .body{flex:1;min-width:0;display:block}
+.ex .name,.ex .rx,.ex .cue{display:block}
+.ex .name{font-weight:700}
+.ex .cue{font-size:13px;color:var(--muted);margin-top:2px}
+.ex.done .name,.ex.done .rx{text-decoration:line-through;color:var(--muted)}
+.ex.skip{opacity:.5}
+.flag{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.flag.y{background:var(--yellow-bg);color:var(--yellow)}
+.flag.r{background:var(--red-bg);color:var(--red)}
+.load{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;background:var(--chip);margin-left:6px}
+.tip{font-size:13px;color:var(--muted);margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+.progress{height:6px;background:var(--chip);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--accent)}
+details.light{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+details.light summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+details.light summary::-webkit-details-marker{display:none}
+details.light summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details.light[open] summary::after{content:"▴"}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
+.dot.green{background:var(--green)}.dot.yellow{background:var(--yellow)}.dot.red{background:var(--red)}
+.lightbody{padding:0 14px 14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row input[type=number]{width:96px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right}
+.row input[type=date]{width:160px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--card);padding:6px 10px;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.result{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px}
+.result.green{background:var(--green-bg)}.result.yellow{background:var(--yellow-bg)}.result.red{background:var(--red-bg)}
+textarea{width:100%;min-height:76px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+.week a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.week a:first-child{border-top:0}
+.week a.cur{font-weight:800}
+.week .w{color:var(--muted);font-size:13px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:13px;border-top:0}
+ul,ol{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+a{color:var(--blue)}
+.small{font-size:13px;color:var(--muted)}
+.slogan{font-size:17px;font-weight:800;line-height:1.4;margin:0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn.danger{color:var(--red)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav.tabs button{border:0;background:transparent;padding:9px 4px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;color:var(--muted)}
+nav.tabs button.on{background:var(--chip);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">PITCHING POWER · 사일런트 엔진 6 개정판</div>
+    <div class="daterow">
+      <button class="navbtn" id="prev" aria-label="이전 날">‹</button>
+      <div class="date" id="dateLabel">…</div>
+      <button class="navbtn today" id="todayBtn">오늘</button>
+      <button class="navbtn" id="next" aria-label="다음 날">›</button>
+    </div>
+    <div class="badges" id="badges"></div>
+  </header>
+  <main id="main"><noscript>자바스크립트를 켜야 오늘 운동이 보인다.</noscript></main>
+</div>
+<nav class="tabs"><div class="in">
+  <button data-tab="today" class="on">오늘</button>
+  <button data-tab="week">이번 주</button>
+  <button data-tab="rules">규칙</button>
+  <button data-tab="settings">설정</button>
+</div></nav>
+
+<script>
+"use strict";
+
+/* ========== 저장: 이 기기 브라우저에만 ========== */
+const KEY = "pitchingpower.v2";
+const DEFAULTS = { start: "2026-12-07", cable: false, pitch: false, squat5rm: "", cmjBase: "", done: {}, light: {}, memo: {} };
+const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
+function loadState() {
+  let s = fresh();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) s = Object.assign(s, JSON.parse(raw));
+  } catch (e) { /* 저장소를 못 쓰면 이 탭에서만 기억한다 */ }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.start))) s.start = DEFAULTS.start;
+  ["done", "light", "memo"].forEach(k => { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
+  return s;
+}
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+let state = loadState();
+
+/* ========== 날짜 ========== */
+const WD = ["월", "화", "수", "목", "금", "토", "일"];
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function parseYmd(s) { const p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+const dayIndex = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const wdOf = d => (d.getDay() + 6) % 7;
+const mondayOf = d => addDays(d, -wdOf(d));
+const dateText = d => (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[wdOf(d)] + ")";
+function realToday() {
+  const q = new URLSearchParams(location.search).get("d");
+  if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return parseYmd(q);
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function position(d) {
+  const diff = dayIndex(d) - dayIndex(mondayOf(parseYmd(state.start)));
+  if (diff < 0) return { before: true, daysLeft: -diff, wd: wdOf(d) };
+  const wi = Math.floor(diff / 7);
+  return { before: false, cycle: Math.floor(wi / 6) + 1, week: (wi % 6) + 1, wd: wdOf(d) };
+}
+const PHASE = {
+  1: ["신장성", "천천히 내리기", "ph1"], 2: ["신장성", "천천히 내리기", "ph1"],
+  3: ["등척성", "멈추고 버티기", "ph2"], 4: ["등척성", "멈추고 버티기", "ph2"],
+  5: ["단축성", "최대 속도", "ph3"], 6: ["단축성", "테이퍼 · 측정", "ph3"]
+};
+
+/* ========== 처방 고르기 ========== */
+/* 값이 {w1, w12, w34, w5, w56, w6, all} 객체면 그 주에 맞는 것을 고른다 */
+function pick(v, w) {
+  if (v == null || typeof v !== "object") return v;
+  const order = ["w" + w, w <= 2 ? "w12" : w <= 4 ? "w34" : "w56", "all"];
+  for (const k of order) if (v[k] != null) return v[k];
+  return null;
+}
+/* 세트 수 자동 감량: 1주차 -1, 6주차 x0.6, 노랑·빨강 x0.6 */
+function cut(n, week, reduce, explicit) {
+  let m = n;
+  if (!explicit && week === 1) m = Math.max(1, n - 1);
+  if (!explicit && week === 6) m = Math.max(1, Math.round(n * 0.6));
+  if (reduce) m = Math.max(1, Math.round(m * 0.6));
+  return m;
+}
+function adjustRx(text, week, reduce, explicit) {
+  return String(text).replace(/(\d+)(\s*)(×|세트)/g, (all, n, sp, unit) => cut(Number(n), week, reduce, explicit) + sp + unit);
+}
+const round25 = x => Math.round(x / 2.5) * 2.5;
+function e1rm() { const r = parseFloat(state.squat5rm); return r > 0 ? r * (1 + 5 / 30) : 0; }
+function loadKg(pct) { const m = e1rm(); return m && pct ? round25(m * pct / 100) : null; }
+const val = x => (typeof x === "function" ? x() : x);
+
+/* ========== 공통 블록 ========== */
+const WARM = { title: "워밍업", min: 15, items: [
+  { id: "w1", name: "90/90 고관절 전환", rx: "좌우 8회" },
+  { id: "w2", name: "흉추 오픈북", rx: "좌우 8회" },
+  { id: "w3", name: "밴드 외회전 + 풀어파트", rx: "각 15회" },
+  { id: "w4", name: "튜빙 밴드 루틴 (J-Band)", rx: "종목당 10~15회 · 가볍게", cue: "반동 없이 한다. 어깨 앞이 찝히는 종목은 뺀다." },
+  { id: "w5", name: "무음 CMJ", rx: "3회", cue: "착지 소리가 나면 그 회는 무효. 최고 높이를 위 신호등 칸에 적는다." }
+]};
+const COOL = { title: "쿨다운", min: 5, items: [
+  { id: "k1", name: "슬리퍼 스트레칭", rx: "가볍게 30초 × 2", cue: "어깨 앞이 찝히면 뺀다." },
+  { id: "k2", name: "햄스트링·둔근 이완", rx: "2분" },
+  { id: "k3", name: "차일드 포즈 호흡", rx: "1분" }
+]};
+
+/* ========== 메디신볼 3kg ========== */
+const MB = {
+  1: { name: "① 스플릿 스탠스 안티로테이션 스쿱 토스", cue: "다리를 앞뒤로 벌린다. 골반은 잠그고 몸통 회전으로만 던진다." },
+  2: { name: "② 회전 스쿱 토스", cue: "던질 쪽과 직각으로 선다. 공을 뒤 엉덩이 바깥으로 뺐다가, 골반과 몸통을 같이 돌려 던진다." },
+  3: { name: "③ 회전 샷풋", cue: "공을 뒤 어깨 앞에 대고 뒤 팔꿈치를 든다. 뒤 엉덩이에 실었다가 돌며 밀어 던진다." },
+  4: { name: "④ 스텝 비하인드 샷풋", cue: "뒷발을 앞발 뒤로 교차해 딛는다. 그 반동으로 ③처럼 던진다." }
+};
+const MB_PLAN = { w12: [[1, 2], [2, 2]], w34: [[2, 3], [3, 3]], w5: [[3, 3], [4, 3]], w6: [[3, 3]] };
+function mbItems(week, prefix) {
+  return pick(MB_PLAN, week).map(p => ({
+    id: prefix + "mb" + p[0], name: MB[p[0]].name, tags: ["mb"],
+    rx: p[1] + "세트 · 투구 방향 " + p[1] * 4 + "개 + 반대 " + p[1] * 4 + "개",
+    cue: MB[p[0]].cue
+  }));
+}
+const MB_TIP = "1세트 = 투구 방향 4개 + 반대 4개. 매 개 최대 속도로 던진다. 눈에 띄게 느려지면 그날은 끝. 운동장·공터로 멀리 던지고 걸어가서 줍는다. 콘크리트 벽이면 2.5~3m 이상 떨어져 살짝 아래로 던진다.";
+
+/* ========== 세션 ========== */
+const SESSIONS = {
+  A: { title: "A. 하체 엔진 & 블로킹", goal: "하체 최대 근력 · 앞다리 제동력 · 허리 중립", blocks: w => [WARM,
+    { title: "메인", min: 35, adj: true, note: "휴식 3~4분 · 하체 세트마다 90초 안에 수건 쉐도우 3회", items: [
+      { id: "a1", name: "바벨 백스쿼트", alt: "스미스 스쿼트", tags: ["lower"],
+        rx: { w1: "3×5 · 5초 내리기", w12: "4×5 · 5초 내리기", w34: "4×3 · 바닥 3초 정지", w56: "4×3 · 최대 속도", w6: "5RM 측정 (3×2 대신)" },
+        load: { w12: 75, w34: 80, w56: 85, w6: 0 },
+        cue: { w6: "워밍업 세트 후 2~3번 안에 5RM을 찾는다. 설정에 넣으면 다음 사이클 무게가 바뀐다.",
+               all: "첫 회보다 눈에 띄게 느려지면 그 세트는 끝 (킬스위치). 쉐도우 큐는 '앞다리로 벽 세우기' 하나." } },
+      { id: "a2", tags: ["lower"],
+        name: { w12: "덤벨 스플릿 스쿼트", w34: "S1 스미스 핀 블록", w56: "덤벨 스플릿 스쿼트 (폭발)" },
+        rx: { w12: "왼발 앞 4×6 / 오른발 앞 3×6 · 4초 내리기", w34: "투구각(앞무릎 40~55°) 3세트 + 90° 2세트 · 5초 최대 밀기", w56: "왼발 앞 4×4 / 오른발 앞 3×4 · 폭발적 기립" },
+        cue: { w34: "바를 스토퍼에 걸고, 들 수 없는 무게를 꽂는다. 앞발로 바닥을 밀며 골반을 뒤로 보낸다.", all: "왼발 앞부터 한다." } }
+    ]},
+    { title: "서브", min: 20, adj: true, note: "휴식 2~3분", items: [
+      { id: "a3", name: "핀 RDL", alt: "스미스 RDL", tags: ["lower"],
+        rx: { w12: "3×6 · 4초 내리기", w34: "3×5 · 정강이 높이 3초 정지", w56: "3×5 · 폭발적 힙 신전" }, cue: "허리 중립. 바닥에 안 닿게, 소리 없이." },
+      { id: "a4", name: "원레그 레그프레스", alt: "덤벨 스텝업 (벤치)", tags: ["lower"],
+        rx: { w12: "양쪽 3×10 · RIR 1~2", w34: "양쪽 3×8 · 시작 자세 2초 정지", w56: "양쪽 3×8 · 빠르게 밀기" }, cue: "왼다리부터." }
+    ]},
+    { title: "아머", min: 15, adj: true, note: "RIR 1~2 · 휴식 60~90초", items: [
+      { id: "a5", name: "체스트 서포티드 로우", alt: "시티드 로우 머신", tags: ["upper"],
+        rx: { w12: "3×10 · RIR 1~2", w34: "3×8 · 위에서 2초 정지", w56: "3×8 · 빠르게 당기기" } },
+      { id: "a6", name: "코펜하겐 플랭크 + 행잉 레그레이즈", tags: ["core"],
+        rx: { w12: "슈퍼세트 3세트 · 20초 / 10회", w34: "슈퍼세트 3세트 · 25초 / 12회", w56: "슈퍼세트 3세트 · 20초 / 10회 · 빠르게" } }
+    ]}, COOL] },
+
+  B: { title: "B. 상체 아머 & 회전 감속", goal: "등·전완·어깨 방탄 + 상하체 분리와 감속", blocks: w => [WARM,
+    { title: "메인", min: 30, adj: true, note: "풀업과 S3를 번갈아 · 휴식 2분 · 킬스위치", items: [
+      { id: "b1", name: "중량 풀업 / 랫풀다운", tags: ["upper"],
+        rx: { w12: "4×6 · 3초 내리기", w34: "4×5 · 위에서 2초 정지", w56: "4×5 · 빠르게 당기기" }, cue: "중량은 덤벨을 발 사이에 끼운다." },
+      { id: "b2", name: "S3 세퍼레이션 홀드 & 립 (케이블)", alt: "S3 세퍼레이션 홀드 & 립 (밴드)", tags: ["upper", "rot"],
+        rx: { w12: "투구 방향 3세트 + 반대 3세트 × 6회 · 4초 천천히 복귀", w34: "투구 방향 3세트 + 반대 3세트 · 10초 홀드 → 립 1회를 4번", w56: "투구 방향 3세트 + 반대 3세트 × 5회 · 최대 속도 회전" },
+        cue: "개정: 투구 방향 : 반대 = 1 : 1.", altCue: "밴드는 기둥 가슴 높이에 감는다. 반대 방향은 서는 쪽만 바꾼다." }
+    ]},
+    { title: "서브", min: 25, adj: true, note: "휴식 2~3분", items: [
+      { id: "b3", name: "원암 덤벨 로우", tags: ["upper"], rx: { w12: "3×10 · RIR 1~2", w34: "3×8 · 2초 정지", w56: "3×8 · 폭발적" } },
+      { id: "b4", name: "S4 보우 로드 (케이블)", alt: "S4 보우 로드 (밴드)", tags: ["upper"],
+        rx: { w12: "3×8 · 3초 신장성", w34: "3×6 · 끝 3초 정지", w56: "3×6 · 최대 의도 + 1초 정지" },
+        cue: "팔꿈치는 몸통 라인까지만. 위팔을 몸 뒤로 꺾지 않는다.", altCue: "밴드는 왼쪽 어깨 높이에 감는다." },
+      { id: "b5", tags: ["upper"],
+        name: { w12: "S5 리버스 릴리스 (케이블)", w34: "S5 리버스 릴리스 (케이블)", w56: "S5 밴드 진동" },
+        alt: { w12: "S5 리버스 릴리스 (밴드)", w34: "S5 리버스 릴리스 (밴드)", w56: "S5 밴드 진동" },
+        rx: { w12: "3×6 · 4초 신장성", w34: "3×6 · 중간 3초 정지", w56: "3×10초 · 1초에 3~4번 짧게 흔들기" },
+        cue: { w56: "릴리스 끝 지점에서 가벼운 밴드를 잡고 흔든다.", all: "왼다리에 체중, 상체 30~45° 숙임. 팔을 왼쪽 아래로 끄는 힘을 버티며 내준다." },
+        altCue: "밴드는 왼쪽 앞, 무릎~골반 높이에 감는다." }
+    ]},
+    { title: "아머", min: 20, adj: true, note: "RIR 1~2 · 휴식 60~90초", items: [
+      { id: "b6", name: "90/90 외회전 + 페이스풀 (케이블)", alt: "90/90 외회전 + 페이스풀 (밴드)", tags: ["upper"], rx: "각 3×12" },
+      { id: "b7", name: "손목 굴곡 + 회내 + 해머컬", tags: ["upper"], rx: "각 3×15 · RIR 1~2" },
+      { id: "b8", name: "원레그 팔로프 프레스 (케이블)", alt: "원레그 팔로프 프레스 (밴드)", tags: ["core"],
+        rx: { w12: "양쪽 3×15초", w34: "양쪽 3×20초", w56: "양쪽 3×15초" },
+        cue: "왼발로 설 땐 기구를 왼쪽에, 오른발로 설 땐 오른쪽에 둔다. 몸통이 돌지 않게 버틴다." }
+    ]}, COOL] },
+
+  M: { title: "야외 메디신볼 + 모빌리티", goal: "손에서 놓는 회전 파워 (개정판 추가)", blocks: w => [
+    { title: "준비", min: 5, items: [
+      { id: "m0", name: "90/90 + 오픈북 + 가벼운 스쿱 토스", rx: "5분", cue: "추운 날은 더 길게 푼다." }
+    ]},
+    { title: "메디신볼 3kg", min: 12, note: "세트 사이 30~45초", items: mbItems(w, "m"), tip: MB_TIP },
+    { title: "모빌리티", min: 8, items: [
+      { id: "m3", name: "고관절·흉추·햄스트링 이완", rx: "7분" },
+      { id: "m4", name: "차일드 포즈 호흡", rx: "1분" }
+    ]}] },
+
+  C: { title: "C. 폭발력 컨트라스트 & 코어", goal: "근력을 회전 스피드로 바꾸기", blocks: w => [WARM,
+    (w <= 4
+      ? { title: "메인", min: 35, adj: true, note: "휴식 2~3분", items: [
+          { id: "c1", name: "S2 스트라이드 스틱", tags: ["lower"],
+            rx: { w12: "투구 방향 4세트 + 반대 2세트 × 3회 · 무음 착지 후 2~3초 정지", w34: "투구 방향 4세트 + 반대 2세트 × 3회 · 3~5초 버티며 골반만 타겟 쪽으로" },
+            cue: "보폭은 실제의 70~80%. 무릎이 안으로 말리거나 소리가 나면 실패. 착지 훈련이라 4:2를 유지한다." },
+          { id: "c2", name: "덤벨 불가리안 스플릿 스쿼트", tags: ["lower"], rx: { w12: "양쪽 4×6 · 4초 내리기", w34: "양쪽 4×6 · 바닥 3초 정지" } },
+          { id: "c3", name: "덤벨 원레그 RDL", tags: ["lower"], rx: "양쪽 3×6" }
+        ]}
+      : { title: "메인 · 스텔스 컨트라스트", min: 35, note: (w === 5 ? "4라운드" : "3라운드") + " · 시작 전 왼쪽 사이드 플랭크 20초", items: [
+          { id: "c4", name: "A1 고중량 덤벨 불가리안 스플릿 스쿼트", tags: ["lower", "sc"], rx: "양쪽 3회 · 최대 의도 → 3분 완전 휴식 (모빌리티만)" },
+          { id: "c5", name: "A2 S2 블록 점프", tags: ["lower", "jump", "sc"], rx: "3회 · 무음 착지 직후 수직 폭발 → 45초 휴식" },
+          { id: "c6", name: "A3 밴드 세퍼레이션 립", tags: ["rot", "sc"], rx: "4회 (투구 방향 2 + 반대 2) · 최대 속도 → 30초 휴식", cue: "개정: 양방향 같은 수." },
+          { id: "c7", name: "A4 수건 쉐도우 피칭", tags: ["throw", "sc"], rx: "3회 · 강도 70~80% → 3분 휴식 후 다음 라운드", cue: "큐는 하나: 앞다리로 벽 세우기." }
+        ]}),
+    { title: "서브", min: 15, adj: true, note: "RIR 1~2 · 휴식 60~90초", items: [
+      { id: "c8", name: "하프닐링 싱글암 랫풀다운 (케이블)", alt: "하프닐링 원암 풀다운 (D손잡이 또는 밴드)", tags: ["upper"], rx: "3×10 · RIR 1~2" },
+      { id: "c9", name: "랜드마인 프레스 또는 인클라인 덤벨 프레스", tags: ["upper"], rx: "3×10", cue: "어깨 앞이 찝히면 하지 않는다." }
+    ]},
+    { title: "아머 & 코어", min: 15, adj: true, items: [
+      { id: "c10", name: "덤벨 수트케이스 홀드", tags: ["core", "upper"], rx: "오른손 3세트 · 왼손 2세트 × 30초" },
+      { id: "c11", name: "사이드 플랭크", tags: ["core"], rx: "왼팔 지지 3×30초 · 오른팔 2×30초" },
+      { id: "c12", name: "데드행 (철봉 매달리기)", tags: ["upper"], rx: "3×30~40초" }
+    ]}, COOL] },
+
+  F: { title: "완전 휴식", goal: "투구 퍼스트 · 주말 전 24시간 회복", blocks: w => [
+    { title: "오늘 할 일", items: [
+      { id: "f1", name: "완전 휴식", rx: "운동 없음", cue: "전완근·회전근개 운동 금지. 가벼운 산책은 괜찮다." }
+    ]}] },
+
+  S: { title: () => state.pitch ? "투구일" : "폼 드릴 + 메디신볼",
+       goal: () => state.pitch ? "실전 투구로 근력을 구속으로" : "투구 대신 동작 연습 + 손에서 놓는 파워",
+       blocks: w => {
+    const b = state.pitch ? [
+      { title: "워밍업", min: 20, items: [
+        { id: "s1", name: "모빌리티 + 튜빙 밴드 루틴", rx: "10분" },
+        { id: "s2", name: "메디신볼 3kg", tags: ["mb"], rx: "5분 · 10~12개 · 가볍게", cue: "그물망이나 공터로 던진다." },
+        { id: "s3", name: "캐치볼 → 거리 늘리기", tags: ["throw"], rx: "편한 강도로 점점 멀리" }
+      ]},
+      { title: "투구", min: 30, items: [
+        { id: "s4", name: "실전 투구", tags: ["pitch"],
+          rx: { w1: "강도 75%", w2: "강도 80%", w3: "강도 85%", w4: "강도 90%", w5: "강도 95~100%", w6: "구속 테스트 · 최대 의도 10구 중 상위 5구 평균" },
+          cue: { w6: "충분히 푼 뒤 잰다. 매번 같은 레이더로.", all: "투구 수는 매주 같게 유지한다." } },
+        { id: "s5", name: "측면 슬로모션 영상", rx: "1개", cue: "앞발 착지 순간 앞무릎 각도를 본다." }
+      ]},
+      { title: "마무리", min: 10, items: [{ id: "s6", name: "튜빙 밴드 가볍게 + 모빌리티", rx: "10분" }] }
+    ] : [
+      { title: "폼 드릴", min: 15, items: [
+        { id: "s7", name: "축다리 힌지", rx: "10회", cue: "오른발로 서서 엉덩이를 뒤로 접는다." },
+        { id: "s8", name: "착지 멈춤", rx: "10회", cue: "앞발이 닿는 순간 2초 멈춘다. 상체가 아직 닫혀 있나 본다." },
+        { id: "s9", name: "앞다리 버티기", rx: "10회", cue: "착지 후 앞무릎을 펴며 골반을 돌린다." },
+        { id: "s10", name: "수건 쉐도우 피칭", tags: ["throw"], rx: "2×10회", cue: "한 번에 한 가지만 본다." },
+        { id: "s11", name: "측면 영상", rx: "1개", cue: "매번 같은 위치, 같은 높이에서 찍는다." }
+      ]},
+      { title: "메디신볼 3kg", min: 12, note: "세트 사이 30~45초", items: mbItems(w, "s"), tip: MB_TIP }
+    ];
+    if (w === 6) b.push({ title: "6주차 측정", min: 10, items: [
+      { id: "x2", name: "어깨 가동범위", rx: "좌우 내·외회전, 굴곡" },
+      { id: "x3", name: "체중 7일 평균", rx: "이번 주 아침 공복 값의 평균" }
+    ]});
+    return b;
+  } },
+
+  U: { title: "회복", goal: "가볍게 풀고 다음 주 준비", blocks: w => [
+    { title: "오늘 할 일", min: 35, items: [
+      { id: "u1", name: "모빌리티", rx: "10분" },
+      { id: "u2", name: "가벼운 산책", rx: "20~30분" }
+    ].concat(state.pitch ? [{ id: "u3", name: "두 번째 투구 (선택)", tags: ["pitch"], rx: "70% 캐치볼까지만", cue: "토요일에 세게 던졌으면 쉰다." }] : []) }
+  ] }
+};
+const DAY_CODE = ["A", "B", "M", "C", "F", "S", "U"];
+
+/* ========== 팔 신호등 ========== */
+const RED = [["elbow", "팔꿈치 안쪽 통증"], ["finger", "4·5번 손가락 저림"], ["shoulder", "찌르는 듯한 어깨 통증"], ["velo", "통증과 함께 구속 저하"]];
+const LIGHT = {
+  green: ["초록", "계획대로 100% 진행한다."],
+  yellow: ["노랑", "SC·블록 점프·최대 강도 투구는 뺀다. 세트를 30~50% 줄인다. 주말 투구는 70% 캐치볼로 바꾼다. 아래 운동표에 이미 반영했다."],
+  red: ["빨강", "투구와 상체 운동을 바로 멈춘다. 정형외과나 스포츠 물리치료사에게 진료를 받는다. 하체·코어만 가볍게 하고, 바를 잡을 때 팔이 아프면 그 종목도 뺀다. 아래 운동표에 이미 반영했다."]
+};
+function lightStatus(l) {
+  if (!l) return null;
+  const filled = Object.keys(l).some(k => l[k] !== "" && l[k] !== false && l[k] != null);
+  if (!filled) return null;
+  if (RED.some(r => l[r[0]] === true)) return "red";
+  const sore = parseFloat(l.sore), sleep = parseFloat(l.sleep), base = parseFloat(state.cmjBase), cmj = parseFloat(l.cmj);
+  if (sore >= 4 || (sleep >= 0 && sleep < 6) || l.rom === true || (base > 0 && cmj > 0 && (base - cmj) / base > 0.05)) return "yellow";
+  return "green";
+}
+function heavyYellow(l) {
+  const sore = parseFloat(l.sore), base = parseFloat(state.cmjBase), cmj = parseFloat(l.cmj);
+  return sore >= 6 || (base > 0 && cmj > 0 && (base - cmj) / base > 0.10);
+}
+const lightLabel = st => "팔 신호등 · " + (st ? LIGHT[st][0] : "운동 전에 체크");
+function lightResult(l, st) {
+  if (!st) return "";
+  let t = '<div class="result ' + st + '"><b>' + LIGHT[st][0] + "</b> — " + esc(LIGHT[st][1]);
+  if (st === "yellow" && heavyYellow(l)) t += " 뻐근함 6 이상이거나 CMJ가 10% 넘게 떨어졌다. 오늘은 쉬는 쪽을 권한다.";
+  return t + "</div>";
+}
+
+/* ========== 화면 ========== */
+let viewDate = realToday();
+let tab = "today";
+let lightOpen = false;
+const mainEl = document.getElementById("main");
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderHeader() {
+  const p = position(viewDate);
+  const isToday = ymd(viewDate) === ymd(realToday());
+  document.getElementById("dateLabel").textContent = dateText(viewDate);
+  const b = [];
+  if (p.before) b.push('<span class="badge">시작까지 D-' + p.daysLeft + "</span>");
+  else {
+    const ph = PHASE[p.week];
+    b.push('<span class="badge">사이클 ' + p.cycle + "</span>");
+    b.push('<span class="badge ' + ph[2] + '">' + p.week + "주차 · " + ph[0] + "</span>");
+    b.push('<span class="badge">' + ph[1] + "</span>");
+  }
+  b.push('<span class="badge">' + (state.cable ? "케이블·랙" : "스미스·밴드") + "</span>");
+  if (!isToday) b.push('<span class="badge off">오늘 아님</span>');
+  document.getElementById("badges").innerHTML = b.join("");
+}
+
+function notesFor(p, status, code) {
+  const n = [];
+  const gym = "ABC".indexOf(code) >= 0;
+  if (gym && p.week === 1) n.push(["", "1주차는 적응 주간이다. 세트 수를 이미 1개씩 줄여서 보여준다."]);
+  if (gym && p.week === 6) n.push(["", "6주차는 테이퍼다. 세트 수를 이미 약 40% 줄여서 보여준다."]);
+  if (code === "A" && p.week === 6) n.push(["", "측정 주간이다. 오늘 스쿼트는 5RM 측정으로 바꾼다. 이번 주 아침 체중을 매일 잰다."]);
+  if (code === "A" && p.cycle >= 2 && p.week === 1) n.push(["", "새 사이클이다. 지난주에 잰 5RM을 설정에 넣었는지 확인한다."]);
+  if (code === "A" && !(parseFloat(state.squat5rm) > 0)) n.push(["", "설정에 스쿼트 5RM을 넣으면 무게가 kg로 나온다. 모르면 1RM × 0.86을 넣는다."]);
+  return n;
+}
+
+function itemHtml(ex, c) {
+  const w = c.week;
+  const name = (!state.cable && ex.alt != null) ? pick(ex.alt, w) : pick(ex.name, w);
+  const reduce = c.status === "yellow" || c.status === "red";
+  let rx = pick(ex.rx, w);
+  if (rx && c.adj) {
+    const explicit = typeof ex.rx === "object" && ex.rx["w" + w] != null;
+    rx = adjustRx(rx, w, reduce, explicit);
+  }
+  let cue = pick(ex.cue, w);
+  const altCue = state.cable ? null : pick(ex.altCue, w);
+  if (altCue) cue = cue ? cue + " " + altCue : altCue;
+  const tags = ex.tags || [];
+  const has = t => tags.indexOf(t) >= 0;
+  let flag = "", skip = false;
+  if (reduce && (has("sc") || has("jump"))) { flag = '<span class="flag y">오늘 제외</span>'; skip = true; }
+  if (c.status === "red" && ["upper", "throw", "pitch", "mb", "rot"].some(has)) { flag = '<span class="flag r">중단</span>'; skip = true; }
+  if (c.status === "yellow" && !skip) {
+    if (has("pitch")) flag = '<span class="flag y">70% 캐치볼로</span>';
+    else if (has("mb")) flag = '<span class="flag y">절반만</span>';
+  }
+  let load = "";
+  const pct = pick(ex.load, w);
+  if (pct) { const kg = loadKg(pct); load = '<span class="load">' + pct + "%" + (kg ? " ≈ " + kg + "kg" : "") + "</span>"; }
+  const done = !!(state.done[c.key] && state.done[c.key][ex.id]);
+  return '<label class="ex' + (done ? " done" : "") + (skip ? " skip" : "") + '">' +
+    '<input type="checkbox" data-id="' + esc(ex.id) + '"' + (done ? " checked" : "") + ">" +
+    '<span class="body"><span class="name">' + esc(name) + flag + "</span>" +
+    (rx ? '<span class="rx">' + esc(rx) + load + "</span>" : "") +
+    (cue ? '<span class="cue">' + esc(cue) + "</span>" : "") + "</span></label>";
+}
+
+function sessionHtml(p, key) {
+  const code = DAY_CODE[p.wd];
+  const s = SESSIONS[code];
+  const status = code === "F" ? null : lightStatus(state.light[key]);
+  const blocks = s.blocks(p.week);
+  const dn = state.done[key] || {};
+  let total = 0, doneN = 0, mins = 0;
+  blocks.forEach(b => { mins += b.min || 0; b.items.forEach(ex => { total++; if (dn[ex.id]) doneN++; }); });
+  let h = "";
+  notesFor(p, status, code).forEach(n => { h += '<div class="note ' + n[0] + '">' + esc(n[1]) + "</div>"; });
+  h += '<div class="card"><h1>' + esc(val(s.title)) + '</h1><p class="goal">' + esc(val(s.goal)) + (mins ? " · 약 " + mins + "분" : "") + "</p>" +
+    '<div class="progress"><div style="width:' + (total ? Math.round(doneN / total * 100) : 0) + '%"></div></div>' +
+    '<div class="meta">' + doneN + " / " + total + " 완료</div></div>";
+  blocks.forEach(b => {
+    h += '<div class="card"><div class="blockhead"><b>' + esc(b.title) + (b.min ? " · " + b.min + "분" : "") + "</b>" +
+      (b.note ? "<span>" + esc(b.note) + "</span>" : "") + "</div>";
+    b.items.forEach(ex => { h += itemHtml(ex, { week: p.week, key: key, status: status, adj: !!b.adj }); });
+    if (b.tip) h += '<p class="tip">' + esc(b.tip) + "</p>";
+    h += "</div>";
+  });
+  return h;
+}
+
+function lightPanel(key) {
+  const l = state.light[key] || {};
+  const st = lightStatus(l);
+  const base = parseFloat(state.cmjBase);
+  const open = lightOpen || st === "yellow" || st === "red";
+  let h = '<details class="light" id="lightBox"' + (open ? " open" : "") + '><summary><span class="dot ' + (st || "") + '" id="lightDot"></span>' +
+    '<span id="lightLabel">' + esc(lightLabel(st)) + '</span></summary><div class="lightbody">';
+  RED.forEach(r => {
+    h += '<label class="row"><span>' + esc(r[1]) + '</span><input type="checkbox" data-light="' + r[0] + '"' + (l[r[0]] === true ? " checked" : "") + "></label>";
+  });
+  h += '<label class="row"><span>팔 뻐근함 (0~10)</span><input type="number" inputmode="numeric" min="0" max="10" step="1" data-light="sore" value="' + esc(l.sore == null ? "" : l.sore) + '"></label>';
+  h += '<label class="row"><span>오늘 CMJ (cm) <span class="small">' + (base > 0 ? "기준 " + esc(base) : "기준은 설정에서") + '</span></span><input type="number" inputmode="decimal" step="0.5" data-light="cmj" value="' + esc(l.cmj == null ? "" : l.cmj) + '"></label>';
+  h += '<label class="row"><span>어젯밤 수면 (시간)</span><input type="number" inputmode="decimal" step="0.5" data-light="sleep" value="' + esc(l.sleep == null ? "" : l.sleep) + '"></label>';
+  h += '<label class="row"><span>어깨 총회전 5° 이상 감소</span><input type="checkbox" data-light="rom"' + (l.rom === true ? " checked" : "") + "></label>";
+  h += '<div id="lightResult">' + lightResult(l, st) + "</div></div></details>";
+  return h;
+}
+
+function memoHtml(key) {
+  return '<div class="card"><div class="blockhead"><b>오늘 메모</b><span>무게·느낌·구속</span></div>' +
+    '<textarea data-memo="1" placeholder="예: 스미스 스쿼트 90kg 4×5, 왼무릎 좋음">' + esc(state.memo[key] || "") + "</textarea></div>";
+}
+
+function measureList() {
+  return "<ol>" +
+    "<li>구속: 충분히 푼 뒤 최대 의도 10구, 상위 5구 평균. 매번 같은 레이더. 투구가 안 되면 건너뛴다.</li>" +
+    "<li>체중: 아침 공복, 7일 평균.</li>" +
+    "<li>스쿼트 5RM: 실제로 하는 종목으로 잰다 (스미스면 스미스). 설정에 넣는다.</li>" +
+    "<li>측면 슬로모션 영상: 앞발 착지 순간 앞무릎 각도와 병목을 본다.</li>" +
+    "<li>어깨 좌우 내·외회전, 굴곡 가동범위.</li>" +
+    '<li>CMJ 기준값: 벽에 선 손끝 높이와 점프 최고 높이의 차이. 설정에 넣는다. <span class="small">(개정판 추가)</span></li></ol>';
+}
+
+function renderToday() {
+  const p = position(viewDate);
+  const key = ymd(viewDate);
+  if (p.before) {
+    return '<div class="card"><h1>시작 전 · D-' + p.daysLeft + '</h1><p class="goal">시작일은 ' + esc(state.start) +
+      " (월)이다. 설정에서 바꿀 수 있다.</p></div>" +
+      '<div class="card"><h2>0주차 준비</h2><ol>' +
+      "<li>설정에서 장비와 주말 투구 여부를 고른다.</li>" +
+      "<li>스쿼트 5RM을 넣는다. 모르면 1RM × 0.86.</li>" +
+      "<li>CMJ 기준값을 넣는다.</li></ol>" +
+      '<h3>0주차 측정</h3>' + measureList() + "</div>";
+  }
+  const code = DAY_CODE[p.wd];
+  return (code === "F" ? "" : lightPanel(key)) +
+    '<div id="sessionArea">' + sessionHtml(p, key) + "</div>" + memoHtml(key);
+}
+
+function renderWeek() {
+  const mon = mondayOf(viewDate);
+  const p0 = position(viewDate);
+  let h = '<div class="card"><h2>이번 주' + (p0.before ? "" : " · 사이클 " + p0.cycle + " · " + p0.week + "주차") + '</h2><div class="week">';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i), p = position(d), key = ymd(d);
+    let title = "시작 전", cnt = "";
+    if (!p.before) {
+      const s = SESSIONS[DAY_CODE[p.wd]];
+      title = val(s.title);
+      let total = 0, doneN = 0;
+      const dn = state.done[key] || {};
+      s.blocks(p.week).forEach(b => b.items.forEach(ex => { total++; if (dn[ex.id]) doneN++; }));
+      cnt = doneN + "/" + total;
+    }
+    h += '<a href="#" data-go="' + key + '"' + (key === ymd(viewDate) ? ' class="cur"' : "") + "><span>" + esc(dateText(d)) + " · " + esc(title) +
+      '</span><span class="w">' + cnt + "</span></a>";
+  }
+  h += "</div></div>";
+  h += '<div class="card"><h2>6주 흐름</h2><table><tr><th>주</th><th>단계</th><th>핵심</th></tr>' +
+    "<tr><td>1~2</td><td>신장성</td><td>천천히 내리기. 1주차는 세트 -1</td></tr>" +
+    "<tr><td>3~4</td><td>등척성</td><td>멈추고 버티기. S1 핀 블록</td></tr>" +
+    "<tr><td>5~6</td><td>단축성</td><td>최대 속도. 6주차는 테이퍼와 측정</td></tr></table>" +
+    '<p class="small">6주가 끝나면 1주차로 돌아가 다시 시작한다.</p></div>';
+  return h;
+}
+
+function renderRules() {
+  return '<div class="card"><p class="slogan">소리 없이 멈출 수 있는 만큼만 빠르게 던질 수 있다.</p></div>' +
+
+    '<div class="card"><h2>개정판에서 바뀐 것</h2><ol>' +
+    "<li>세션 120분 → 약 90분. 메인 5세트는 4세트로, 서브·아머 4세트는 3세트로 줄였다. 근력은 이미 병목이 아니다.</li>" +
+    "<li>수요일 휴식 → 야외 메디신볼 + 모빌리티 25분. 손에서 놓는 회전 파워를 채운다.</li>" +
+    "<li>회전 훈련 2:1 → 1:1. 투구 자체가 같은 방향 부하라서다. S2 스트라이드 스틱의 4:2는 유지한다. 회전이 아니라 착지 훈련이다.</li>" +
+    "<li>1주차·6주차·노랑 신호의 세트 감량을 페이지가 계산해서 보여준다.</li>" +
+    "<li>장비 모드: 케이블·랙이 없으면 스미스·밴드 종목으로 바꿔 보여준다.</li>" +
+    "<li>6주차 월요일 스쿼트는 5RM 측정으로 바꿨다. 6주 사이클은 자동으로 반복된다.</li>" +
+    "<li>운동 중 탄수화물은 필수 → 선택. 세션이 90분으로 짧아졌다.</li>" +
+    "<li>코어 초·횟수처럼 원본에 숫자가 없던 곳은 개정판이 정했다.</li></ol></div>" +
+
+    '<div class="card"><h2>6계명</h2><ol>' +
+    "<li><b>무음</b> — 바벨 쿵, 스택 철컹, 착지 쿵 소리가 나면 그 회는 무효.</li>" +
+    "<li><b>킬스위치</b> — 메인 세트는 첫 회보다 눈에 띄게 느려지면 끝 (가능 횟수의 약 절반). RIR 1~2는 아머 종목에만.</li>" +
+    "<li><b>앵글 락</b> — 버티기는 실제 투구 각도(앞무릎 40~55°)와 90°에서.</li>" +
+    "<li><b>1하중 1치환</b> — 메인 하체 세트 직후 90초 안에 수건 쉐도우 3회 (70~80%, 큐 하나).</li>" +
+    "<li><b>글러브사이드 브레이크</b> — 왼다리 블로킹 1세트 추가, 빠른 회전 전 왼쪽 복사근 버티기. <i>개정: 회전 비율은 1 : 1.</i></li>" +
+    "<li><b>투구 퍼스트</b> — 주말 투구 24시간 전(금)은 완전 휴식. 전완근·회전근개 운동 금지.</li></ol></div>" +
+
+    '<div class="card"><h2>팔 신호등</h2><table><tr><th>신호</th><th>기준</th><th>조치</th></tr>' +
+    "<tr><td>초록</td><td>통증 없음, 뻐근함 3 이하, CMJ 기준 대비 -5% 이내</td><td>계획대로 100%</td></tr>" +
+    "<tr><td>노랑</td><td>뻐근함 4~5, CMJ -5~10%, 수면 6시간 미만, 어깨 총회전 5° 이상 감소 중 하나</td><td>SC·블록 점프·최대 투구 제외, 세트 30~50% 축소, 주말은 70% 캐치볼</td></tr>" +
+    "<tr><td>빨강</td><td>팔꿈치 안쪽 통증, 4·5번 손가락 저림, 찌르는 어깨 통증, 통증 동반 구속 저하</td><td>투구·상체 즉시 중단, 진료</td></tr></table>" +
+    '<p class="small">개정판 추가: 뻐근함 6 이상이나 CMJ -10% 초과는 원본 표에 없다. 노랑으로 보되 그날은 쉬는 쪽을 권한다.</p></div>' +
+
+    '<div class="card"><h2>동작 설명</h2>' +
+    "<h3>시그니처 S1~S5</h3><ul>" +
+    "<li><b>S1 스미스 핀 블록</b>: 왼발 앞 스플릿. 앞무릎 40~55°에서 바를 스토퍼에 걸고, 들 수 없는 무게를 꽂는다. 4~5초 동안 앞발로 바닥을 밀며 골반을 뒤로 보낸다. 90° 세트도 한다. 파워랙 핀을 아래에서 미는 건 핀이 빠질 수 있어 하지 않는다.</li>" +
+    "<li><b>S2 스트라이드 스틱 → 블록 점프</b>: 오른발 레그 리프트 후 실제 보폭 70~80%로 왼발 착지, 소리 없이 멈춘다. 5~6주차는 착지 직후 왼다리를 펴며 수직 점프.</li>" +
+    "<li><b>S3 세퍼레이션 홀드 & 립</b>: 기구를 오른쪽에 두고 옆으로 선다 (왼쪽 어깨가 타겟). 핸들을 가슴 앞에 뻗고 골반만 약 45° 연다. 버틴 뒤 타겟 쪽으로 빠르게 돌고, 4초에 걸쳐 돌아온다.</li>" +
+    "<li><b>S4 보우 로드</b>: 기구를 왼쪽에 두고 오른손으로 몸 앞을 가로질러 잡는다. 활시위처럼 팔꿈치를 어깨 높이로 당긴다. 몸통 라인까지만.</li>" +
+    "<li><b>S5 리버스 릴리스 → 진동</b>: 기구는 왼쪽 앞 무릎~골반 높이. 왼다리에 체중, 상체 30~45° 숙임. 1~4주차는 팔을 끄는 힘을 4초간 버티며 내준다. 5~6주차는 가벼운 밴드를 10초간 1초에 3~4번 흔든다.</li>" +
+    "<li><b>원레그 팔로프</b>: 왼발 지지는 기구를 왼쪽에 (플라잉 오픈 방지). 오른발 지지는 오른쪽에 (축발 버팀). 양쪽 다 한다.</li></ul>" +
+    "<h3>메디신볼 3kg ①~④</h3><ul>" +
+    "<li><b>" + MB[1].name + "</b>: " + MB[1].cue + "</li>" +
+    "<li><b>" + MB[2].name + "</b>: " + MB[2].cue + "</li>" +
+    "<li><b>" + MB[3].name + "</b>: " + MB[3].cue + "</li>" +
+    "<li><b>" + MB[4].name + "</b>: " + MB[4].cue + " 비시즌에만 한다.</li></ul>" +
+    '<p class="small">투구 방향 = 왼쪽 어깨가 던질 곳을 보게 서서 던지기. 반대 = 거울처럼 바꿔 서기.</p>' +
+    "<h3>스미스·밴드 모드</h3><ul>" +
+    "<li>케이블 동작은 튜빙 밴드로 한다. 밴드 가운데를 스미스 기둥이나 풀업바에 감고, 같은 높이·방향으로 선다. 한 손 동작은 핸들 두 개를 같이 쥔다.</li>" +
+    "<li>백스쿼트 → 스미스 스쿼트, 핀 RDL → 스미스 RDL, 레그프레스 → 덤벨 스텝업, 체스트 서포티드 로우 → 시티드 로우 머신.</li></ul></div>" +
+
+    '<div class="card"><h2>측정 (0주차 · 6주차)</h2>' + measureList() + "</div>" +
+
+    '<div class="card"><h2>기대치와 영양</h2><ul>' +
+    "<li>6주 구속 +0~3%, 스쿼트 추정 1RM +5~10%가 현실적이다 (원본 기준).</li>" +
+    "<li>구속은 컨디션에 따라 ±1~2km/h 흔들린다. 2~3사이클(3~4개월) 단위로 추세를 본다.</li>" +
+    "<li>투구 없이 헬스만으로는 구속이 크게 오르지 않는다. 던질 수 있게 되면 설정에서 주말 투구를 켠다.</li>" +
+    "<li>단백질은 체중 1kg당 1.6~2.2g.</li></ul></div>" +
+
+    '<div class="card"><h2>근거</h2><ul class="small">' +
+    '<li>구속이 오르면 팔꿈치 부하도 함께 오른다. <a href="https://www.mlb.com/pitch-smart/maximize-performance" target="_blank" rel="noopener">MLB Pitch Smart</a></li>' +
+    '<li>앞무릎이 펴지며 골반·몸통 회전이 시작된다. <a href="https://pubmed.ncbi.nlm.nih.gov/39157018/" target="_blank" rel="noopener">OJSM 2024</a></li>' +
+    '<li>회전 메디신볼은 버티기 → 제자리 회전 → 추진력 순으로 올린다. <a href="https://mrstevenbraithwaite.blogspot.com/2018/11/making-sense-of-rotational-medicine.html" target="_blank" rel="noopener">CSP 글</a></li>' +
+    '<li>시즌 중 우투수에게 반대 방향 위주로 던지게 하기도 한다. <a href="https://ericcressey.com/tag/medicine-ball-workouts" target="_blank" rel="noopener">Cressey</a></li>' +
+    '<li>투구가 늘면 메디신볼은 주 2회로 줄인다. <a href="https://ericcressey.com/newsletter143html" target="_blank" rel="noopener">Cressey</a></li>' +
+    '<li>투구와 웨이트를 같이 한 고교 초보 21명은 12주에 평균 +6.7mph였다. <a href="https://treadathletics.com/?p=3839" target="_blank" rel="noopener">Tread Athletics</a></li>' +
+    "</ul></div>";
+}
+
+function renderSettings() {
+  const m = e1rm();
+  return '<div class="card"><h2>설정</h2>' +
+    '<label class="row"><span>시작일 <span class="small">(그 주 월요일로 맞춤)</span></span><input type="date" id="sStart" value="' + esc(state.start) + '"></label>' +
+    '<div class="row"><span>장비</span><span class="seg" id="sCable"><button data-v="0" class="' + (!state.cable ? "on" : "") + '">스미스·밴드</button><button data-v="1" class="' + (state.cable ? "on" : "") + '">케이블·랙</button></span></div>' +
+    '<div class="row"><span>주말 투구</span><span class="seg" id="sPitch"><button data-v="1" class="' + (state.pitch ? "on" : "") + '">함</button><button data-v="0" class="' + (!state.pitch ? "on" : "") + '">안 함</button></span></div>' +
+    '<label class="row"><span>스쿼트 5RM (kg)</span><input type="number" inputmode="decimal" step="2.5" id="s5rm" value="' + esc(state.squat5rm) + '"></label>' +
+    '<p class="small" id="e1rmText">' + e1rmText(m) + "</p>" +
+    '<label class="row"><span>CMJ 기준값 (cm)</span><input type="number" inputmode="decimal" step="0.5" id="sCmj" value="' + esc(state.cmjBase) + '"></label>' +
+    '<p class="small">기록은 이 기기의 이 브라우저에만 저장된다. 다른 폰이나 시크릿 모드에서는 안 보인다.</p>' +
+    '<button class="btn danger" id="sReset">체크·신호등·메모 모두 지우기</button></div>';
+}
+function e1rmText(m) {
+  return m ? "추정 1RM " + round25(m) + "kg → 75% " + loadKg(75) + " · 80% " + loadKg(80) + " · 85% " + loadKg(85) + "kg"
+           : "모르면 1RM × 0.86을 넣는다. 실제로 하는 종목 기준이다.";
+}
+
+function render() {
+  renderHeader();
+  if (tab === "today") mainEl.innerHTML = renderToday();
+  else if (tab === "week") mainEl.innerHTML = renderWeek();
+  else if (tab === "rules") mainEl.innerHTML = renderRules();
+  else mainEl.innerHTML = renderSettings();
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+}
+function refreshSession() {
+  const area = document.getElementById("sessionArea");
+  if (area) area.innerHTML = sessionHtml(position(viewDate), ymd(viewDate));
+}
+
+/* ========== 이벤트 ========== */
+function goDate(d) { viewDate = d; lightOpen = false; render(); }
+document.getElementById("prev").onclick = () => goDate(addDays(viewDate, -1));
+document.getElementById("next").onclick = () => goDate(addDays(viewDate, 1));
+document.getElementById("todayBtn").onclick = () => goDate(realToday());
+document.querySelectorAll("nav.tabs button").forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); }; });
+
+function onLight(t) {
+  const key = ymd(viewDate);
+  state.light[key] = state.light[key] || {};
+  state.light[key][t.dataset.light] = t.type === "checkbox" ? t.checked : t.value;
+  saveState();
+  const l = state.light[key], st = lightStatus(l);
+  document.getElementById("lightDot").className = "dot " + (st || "");
+  document.getElementById("lightLabel").textContent = lightLabel(st);
+  document.getElementById("lightResult").innerHTML = lightResult(l, st);
+  if (st === "yellow" || st === "red") { document.getElementById("lightBox").open = true; lightOpen = true; }
+  refreshSession();
+}
+
+mainEl.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.id) {
+    const key = ymd(viewDate);
+    state.done[key] = state.done[key] || {};
+    if (t.checked) state.done[key][t.dataset.id] = true; else delete state.done[key][t.dataset.id];
+    saveState(); refreshSession(); return;
+  }
+  if (t.dataset.light) { onLight(t); return; }
+  if (t.id === "sStart" && t.value) {
+    state.start = ymd(mondayOf(parseYmd(t.value)));
+    t.value = state.start; saveState(); renderHeader();
+  }
+});
+mainEl.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.light && t.type !== "checkbox") { onLight(t); return; }
+  if (t.dataset.memo) {
+    const key = ymd(viewDate);
+    if (t.value) state.memo[key] = t.value; else delete state.memo[key];
+    saveState(); return;
+  }
+  if (t.id === "s5rm") { state.squat5rm = t.value; saveState(); document.getElementById("e1rmText").textContent = e1rmText(e1rm()); return; }
+  if (t.id === "sCmj") { state.cmjBase = t.value; saveState(); }
+});
+mainEl.addEventListener("toggle", e => { if (e.target.id === "lightBox") lightOpen = e.target.open; }, true);
+mainEl.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { e.preventDefault(); tab = "today"; goDate(parseYmd(go.dataset.go)); window.scrollTo(0, 0); return; }
+  const seg = e.target.closest(".seg button");
+  if (seg) {
+    const id = seg.parentElement.id;
+    if (id === "sCable") state.cable = seg.dataset.v === "1";
+    if (id === "sPitch") state.pitch = seg.dataset.v === "1";
+    saveState(); render(); return;
+  }
+  if (e.target.id === "sReset" && window.confirm("체크·신호등·메모 기록을 모두 지울까?")) {
+    state.done = {}; state.light = {}; state.memo = {}; saveState(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
