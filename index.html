@@ -137,13 +137,17 @@ nav.tabs button.on{background:var(--chip);color:var(--ink)}
 
 /* ========== 저장: 이 기기 브라우저에만 ========== */
 const KEY = "pitchingpower.v2";
-const DEFAULTS = { start: "2026-12-07", cable: false, pitch: false, squat5rm: "", cmjBase: "", done: {}, light: {}, memo: {} };
+const DEFAULTS = { ver: 2, start: "2026-12-07", cable: true, pitch: false, squat5rm: "", cmjBase: "", done: {}, light: {}, memo: {} };
 const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
 function loadState() {
   let s = fresh();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) s = Object.assign(s, JSON.parse(raw));
+    if (raw) {
+      const saved = JSON.parse(raw);
+      s = Object.assign(s, saved);
+      if (saved.ver !== 2) { s.cable = true; s.ver = 2; } /* 2판부터 케이블·랙이 기본 */
+    }
   } catch (e) { /* 저장소를 못 쓰면 이 탭에서만 기억한다 */ }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.start))) s.start = DEFAULTS.start;
   ["done", "light", "memo"].forEach(k => { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
@@ -253,11 +257,13 @@ const SESSIONS = {
       { id: "a3", name: "핀 RDL", alt: "스미스 RDL", tags: ["lower"],
         rx: { w12: "3×6 · 4초 내리기", w34: "3×5 · 정강이 높이 3초 정지", w56: "3×5 · 폭발적 힙 신전" }, cue: "허리 중립. 바닥에 안 닿게, 소리 없이." },
       { id: "a4", name: "원레그 레그프레스", alt: "덤벨 스텝업 (벤치)", tags: ["lower"],
-        rx: { w12: "양쪽 3×10 · RIR 1~2", w34: "양쪽 3×8 · 시작 자세 2초 정지", w56: "양쪽 3×8 · 빠르게 밀기" }, cue: "왼다리부터." }
+        rx: { w12: "양쪽 3×10 · RIR 1~2", w34: "양쪽 3×8 · 시작 자세 2초 정지", w56: "양쪽 3×8 · 빠르게 밀기" }, cue: "왼다리부터.",
+        fb: "레그프레스가 없으면 덤벨 스텝업 (벤치)으로 한다." }
     ]},
     { title: "아머", min: 15, adj: true, note: "RIR 1~2 · 휴식 60~90초", items: [
       { id: "a5", name: "체스트 서포티드 로우", alt: "시티드 로우 머신", tags: ["upper"],
-        rx: { w12: "3×10 · RIR 1~2", w34: "3×8 · 위에서 2초 정지", w56: "3×8 · 빠르게 당기기" } },
+        rx: { w12: "3×10 · RIR 1~2", w34: "3×8 · 위에서 2초 정지", w56: "3×8 · 빠르게 당기기" },
+        fb: "기구가 없으면 시티드 로우 머신으로 한다." },
       { id: "a6", name: "코펜하겐 플랭크 + 행잉 레그레이즈", tags: ["core"],
         rx: { w12: "슈퍼세트 3세트 · 20초 / 10회", w34: "슈퍼세트 3세트 · 25초 / 12회", w56: "슈퍼세트 3세트 · 20초 / 10회 · 빠르게" } }
     ]}, COOL] },
@@ -448,6 +454,7 @@ function itemHtml(ex, c) {
   let cue = pick(ex.cue, w);
   const altCue = state.cable ? null : pick(ex.altCue, w);
   if (altCue) cue = cue ? cue + " " + altCue : altCue;
+  if (state.cable && ex.fb) cue = cue ? cue + " " + ex.fb : ex.fb;
   const tags = ex.tags || [];
   const has = t => tags.indexOf(t) >= 0;
   let flag = "", skip = false;
@@ -576,7 +583,7 @@ function renderRules() {
     "<li>수요일 휴식 → 야외 메디신볼 + 모빌리티 25분. 손에서 놓는 회전 파워를 채운다.</li>" +
     "<li>회전 훈련 2:1 → 1:1. 투구 자체가 같은 방향 부하라서다. S2 스트라이드 스틱의 4:2는 유지한다. 회전이 아니라 착지 훈련이다.</li>" +
     "<li>1주차·6주차·노랑 신호의 세트 감량을 페이지가 계산해서 보여준다.</li>" +
-    "<li>장비 모드: 케이블·랙이 없으면 스미스·밴드 종목으로 바꿔 보여준다.</li>" +
+    "<li>종목은 원본 그대로(케이블·랙)다. 케이블·랙이 없는 곳에 가면 설정에서 스미스·밴드 모드로 바꾼다.</li>" +
     "<li>6주차 월요일 스쿼트는 5RM 측정으로 바꿨다. 6주 사이클은 자동으로 반복된다.</li>" +
     "<li>운동 중 탄수화물은 필수 → 선택. 세션이 90분으로 짧아졌다.</li>" +
     "<li>코어 초·횟수처럼 원본에 숫자가 없던 곳은 개정판이 정했다.</li></ol></div>" +
@@ -609,7 +616,7 @@ function renderRules() {
     "<li><b>" + MB[3].name + "</b>: " + MB[3].cue + "</li>" +
     "<li><b>" + MB[4].name + "</b>: " + MB[4].cue + " 비시즌에만 한다.</li></ul>" +
     '<p class="small">투구 방향 = 왼쪽 어깨가 던질 곳을 보게 서서 던지기. 반대 = 거울처럼 바꿔 서기.</p>' +
-    "<h3>스미스·밴드 모드</h3><ul>" +
+    "<h3>스미스·밴드 모드 (설정에서 켤 때만)</h3><ul>" +
     "<li>케이블 동작은 튜빙 밴드로 한다. 밴드 가운데를 스미스 기둥이나 풀업바에 감고, 같은 높이·방향으로 선다. 한 손 동작은 핸들 두 개를 같이 쥔다.</li>" +
     "<li>백스쿼트 → 스미스 스쿼트, 핀 RDL → 스미스 RDL, 레그프레스 → 덤벨 스텝업, 체스트 서포티드 로우 → 시티드 로우 머신.</li></ul></div>" +
 
@@ -635,7 +642,7 @@ function renderSettings() {
   const m = e1rm();
   return '<div class="card"><h2>설정</h2>' +
     '<label class="row"><span>시작일 <span class="small">(그 주 월요일로 맞춤)</span></span><input type="date" id="sStart" value="' + esc(state.start) + '"></label>' +
-    '<div class="row"><span>장비</span><span class="seg" id="sCable"><button data-v="0" class="' + (!state.cable ? "on" : "") + '">스미스·밴드</button><button data-v="1" class="' + (state.cable ? "on" : "") + '">케이블·랙</button></span></div>' +
+    '<div class="row"><span>장비</span><span class="seg" id="sCable"><button data-v="1" class="' + (state.cable ? "on" : "") + '">케이블·랙</button><button data-v="0" class="' + (!state.cable ? "on" : "") + '">스미스·밴드</button></span></div>' +
     '<div class="row"><span>주말 투구</span><span class="seg" id="sPitch"><button data-v="1" class="' + (state.pitch ? "on" : "") + '">함</button><button data-v="0" class="' + (!state.pitch ? "on" : "") + '">안 함</button></span></div>' +
     '<label class="row"><span>스쿼트 5RM (kg)</span><input type="number" inputmode="decimal" step="2.5" id="s5rm" value="' + esc(state.squat5rm) + '"></label>' +
     '<p class="small" id="e1rmText">' + e1rmText(m) + "</p>" +
